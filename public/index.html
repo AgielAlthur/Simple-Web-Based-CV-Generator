@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Generator</title>
+  <style>
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: #f0f2f5;
+      color: #2d2d2d;
+      line-height: 1.6;
+      padding: 24px 16px 80px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      margin-bottom: 4px;
+      color: #1a1a1a;
+    }
+
+    .page-subtitle {
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    /* ===== Container ===== */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* ===== Section Card ===== */
+    .section-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      padding: 24px 28px;
+      margin-bottom: 20px;
+    }
+
+    .section-card h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e8e8e8;
+    }
+
+    /* ===== Form Fields ===== */
+    .form-row {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      padding: 9px 12px;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #2d2d2d;
+      background: #fafafa;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #4a90d9;
+      box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.12);
+      background: #fff;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* ===== Dynamic Entries ===== */
+    .entry-block {
+      background: #f8f9fa;
+      border: 1px solid #e4e4e4;
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .entry-block .entry-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .entry-block .entry-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .btn-remove {
+      background: none;
+      border: 1px solid #e0e0e0;
+      color: #c0392b;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 12px;
+      border-radius: 5px;
+      transition: all 0.2s;
+    }
+
+    .btn-remove:hover {
+      background: #fdecea;
+      border-color: #c0392b;
+    }
+
+    /* Bullet points area */
+    .bullets-area {
+      margin-top: 10px;
+    }
+
+    .bullets-area label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .bullet-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .bullet-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .bullet-row input:focus {
+      outline: none;
+      border-color: #4a90d9;
+      box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.12);
+    }
+
+    .btn-remove-bullet {
+      background: none;
+      border: none;
+      color: #999;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+      line-height: 1;
+      border-radius: 4px;
+    }
+
+    .btn-remove-bullet:hover {
+      color: #c0392b;
+      background: #fdecea;
+    }
+
+    .btn-add-bullet {
+      background: none;
+      border: none;
+      color: #4a90d9;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 0;
+      font-weight: 500;
+    }
+
+    .btn-add-bullet:hover {
+      text-decoration: underline;
+    }
+
+    /* ===== Add Entry Button ===== */
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f0f6ff;
+      border: 1px dashed #4a90d9;
+      color: #4a90d9;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 10px 18px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn-add:hover {
+      background: #e0edff;
+      border-color: #2d6cb4;
+      color: #2d6cb4;
+    }
+
+    /* ===== Generate Button ===== */
+    .btn-generate {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: #2d6cb4;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-generate:hover {
+      background: #1e5a9a;
+    }
+
+    .btn-generate:disabled {
+      background: #a0b8d0;
+      cursor: not-allowed;
+    }
+
+    /* ===== Loading overlay ===== */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .loading-box {
+      background: #fff;
+      padding: 32px 48px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e0e0e0;
+      border-top-color: #2d6cb4;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 600px) {
+      .form-row { flex-direction: column; gap: 0; }
+      .section-card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>CV Generator</h1>
+  <p class="page-subtitle">Fill in your details below and generate a professional PDF CV</p>
+
+  <form id="cvForm">
+
+    <!-- ===== PERSONAL INFO ===== -->
+    <div class="section-card">
+      <h2>Personal Information</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fullName">Full Name *</label>
+          <input type="text" id="fullName" name="fullName" placeholder="e.g. John Doe" required>
+        </div>
+        <div class="form-group">
+          <label for="jobTitle">Job Title / Headline</label>
+          <input type="text" id="jobTitle" name="jobTitle" placeholder="e.g. Senior Software Engineer">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="location">Location</label>
+          <input type="text" id="location" name="location" placeholder="e.g. Jakarta, Indonesia">
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input type="text" id="phone" name="phone" placeholder="e.g. +62 812-3456-7890">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="email">Email *</label>
+          <input type="email" id="email" name="email" placeholder="e.g. john@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="linkedin">LinkedIn</label>
+          <input type="text" id="linkedin" name="linkedin" placeholder="e.g. linkedin.com/in/johndoe">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="github">GitHub / Portfolio</label>
+          <input type="text" id="github" name="github" placeholder="e.g. github.com/johndoe">
+        </div>
+        <div class="form-group"></div>
+      </div>
+    </div>
+
+    <!-- ===== PROFESSIONAL SUMMARY ===== -->
+    <div class="section-card">
+      <h2>Professional Summary</h2>
+      <div class="form-group">
+        <label for="summary">Brief overview of your career and strengths</label>
+        <textarea id="summary" name="summary" rows="4" placeholder="e.g. Results-driven software engineer with 7+ years of experience designing scalable web applications..."></textarea>
+      </div>
+    </div>
+
+    <!-- ===== WORK EXPERIENCE ===== -->
+    <div class="section-card">
+      <h2>Work Experience</h2>
+      <div id="experienceEntries"></div>
+      <button type="button" class="btn-add" onclick="addExperience()">+ Add Work Experience</button>
+    </div>
+
+    <!-- ===== EDUCATION ===== -->
+    <div class="section-card">
+      <h2>Education</h2>
+      <div id="educationEntries"></div>
+      <button type="button" class="btn-add" onclick="addEducation()">+ Add Education</button>
+    </div>
+
+    <!-- ===== TECHNICAL SKILLS ===== -->
+    <div class="section-card">
+      <h2>Technical Skills</h2>
+      <div id="skillEntries"></div>
+      <button type="button" class="btn-add" onclick="addSkill()">+ Add Skill Category</button>
+    </div>
+
+    <!-- ===== CERTIFICATIONS ===== -->
+    <div class="section-card">
+      <h2>Certifications</h2>
+      <div id="certEntries"></div>
+      <button type="button" class="btn-add" onclick="addCertification()">+ Add Certification</button>
+    </div>
+
+    <!-- ===== LANGUAGES ===== -->
+    <div class="section-card">
+      <h2>Languages</h2>
+      <div id="languageEntries"></div>
+      <button type="button" class="btn-add" onclick="addLanguage()">+ Add Language</button>
+    </div>
+
+    <!-- ===== GENERATE BUTTON ===== -->
+    <div class="section-card" style="text-align: center;">
+      <button type="submit" class="btn-generate" id="btnGenerate">Generate PDF</button>
+    </div>
+
+  </form>
+</div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <div>Generating your CV...</div>
+  </div>
+</div>
+
+<script>
+  // ===== Counter for unique IDs =====
+  let expCount = 0, eduCount = 0, skillCount = 0, certCount = 0, langCount = 0;
+
+  // ===== EXPERIENCE =====
+  function addExperience() {
+    const id = ++expCount;
+    const container = document.getElementById('experienceEntries');
+    const div = document.createElement('div');
+    div.className = 'entry-block';
+    div.id = `exp-${id}`;
+    div.innerHTML = `
+      <div class="entry-header-row">
+        <span class="entry-label">Experience #${container.children.length + 1}</span>
+        <button type="button" class="btn-remove" onclick="removeEntry('exp-${id}')">Remove</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Job Title</label>
+          <input type="text" name="exp_title_${id}" placeholder="e.g. Senior Software Engineer">
+        </div>
+        <div class="form-group">
+          <label>Date Range</label>
+          <input type="text" name="exp_date_${id}" placeholder="e.g. Jan 2022 - Present">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Company</label>
+          <input type="text" name="exp_company_${id}" placeholder="e.g. PT Teknologi Maju">
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" name="exp_location_${id}" placeholder="e.g. Jakarta, Indonesia">
+        </div>
+      </div>
+      <div class="bullets-area">
+        <label>Key Responsibilities / Achievements</label>
+        <div class="bullet-list" id="exp-bullets-${id}">
+          <div class="bullet-row">
+            <input type="text" placeholder="e.g. Led migration of monolithic app to microservices...">
+            <button type="button" class="btn-remove-bullet" onclick="removeBullet(this)">&times;</button>
+          </div>
+        </div>
+        <button type="button" class="btn-add-bullet" onclick="addBullet('exp-bullets-${id}')">+ Add bullet point</button>
+      </div>
+    `;
+    container.appendChild(div);
+  }
+
+  // ===== EDUCATION =====
+  function addEducation() {
+    const id = ++eduCount;
+    const container = document.getElementById('educationEntries');
+    const div = document.createElement('div');
+    div.className = 'entry-block';
+    div.id = `edu-${id}`;
+    div.innerHTML = `
+      <div class="entry-header-row">
+        <span class="entry-label">Education #${container.children.length + 1}</span>
+        <button type="button" class="btn-remove" onclick="removeEntry('edu-${id}')">Remove</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Degree / Program</label>
+          <input type="text" name="edu_degree_${id}" placeholder="e.g. Bachelor of Computer Science">
+        </div>
+        <div class="form-group">
+          <label>Date Range</label>
+          <input type="text" name="edu_date_${id}" placeholder="e.g. 2013 - 2017">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Institution</label>
+          <input type="text" name="edu_institution_${id}" placeholder="e.g. Universitas Indonesia">
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" name="edu_location_${id}" placeholder="e.g. Depok, Indonesia">
+        </div>
+      </div>
+      <div class="bullets-area">
+        <label>Details (GPA, coursework, thesis, etc.)</label>
+        <div class="bullet-list" id="edu-bullets-${id}">
+          <div class="bullet-row">
+            <input type="text" placeholder="e.g. GPA: 3.65 / 4.00">
+            <button type="button" class="btn-remove-bullet" onclick="removeBullet(this)">&times;</button>
+          </div>
+        </div>
+        <button type="button" class="btn-add-bullet" onclick="addBullet('edu-bullets-${id}')">+ Add detail</button>
+      </div>
+    `;
+    container.appendChild(div);
+  }
+
+  // ===== SKILLS =====
+  function addSkill() {
+    const id = ++skillCount;
+    const container = document.getElementById('skillEntries');
+    const div = document.createElement('div');
+    div.className = 'entry-block';
+    div.id = `skill-${id}`;
+    div.innerHTML = `
+      <div class="entry-header-row">
+        <span class="entry-label">Skill Category #${container.children.length + 1}</span>
+        <button type="button" class="btn-remove" onclick="removeEntry('skill-${id}')">Remove</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex: 0.4;">
+          <label>Category</label>
+          <input type="text" name="skill_category_${id}" placeholder="e.g. Languages">
+        </div>
+        <div class="form-group" style="flex: 1;">
+          <label>Skills (comma-separated)</label>
+          <input type="text" name="skill_items_${id}" placeholder="e.g. JavaScript, TypeScript, Python, Java">
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  }
+
+  // ===== CERTIFICATIONS =====
+  function addCertification() {
+    const id = ++certCount;
+    const container = document.getElementById('certEntries');
+    const div = document.createElement('div');
+    div.className = 'entry-block';
+    div.id = `cert-${id}`;
+    div.innerHTML = `
+      <div class="entry-header-row">
+        <span class="entry-label">Certification #${container.children.length + 1}</span>
+        <button type="button" class="btn-remove" onclick="removeEntry('cert-${id}')">Remove</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex: 1;">
+          <label>Certification Name</label>
+          <input type="text" name="cert_name_${id}" placeholder="e.g. AWS Certified Solutions Architect">
+        </div>
+        <div class="form-group" style="flex: 0.6;">
+          <label>Issuer</label>
+          <input type="text" name="cert_issuer_${id}" placeholder="e.g. Amazon Web Services">
+        </div>
+        <div class="form-group" style="flex: 0.25;">
+          <label>Year</label>
+          <input type="text" name="cert_year_${id}" placeholder="e.g. 2023">
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  }
+
+  // ===== LANGUAGES =====
+  function addLanguage() {
+    const id = ++langCount;
+    const container = document.getElementById('languageEntries');
+    const div = document.createElement('div');
+    div.className = 'entry-block';
+    div.id = `lang-${id}`;
+    div.innerHTML = `
+      <div class="entry-header-row">
+        <span class="entry-label">Language #${container.children.length + 1}</span>
+        <button type="button" class="btn-remove" onclick="removeEntry('lang-${id}')">Remove</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Language</label>
+          <input type="text" name="lang_name_${id}" placeholder="e.g. English">
+        </div>
+        <div class="form-group">
+          <label>Proficiency</label>
+          <select name="lang_proficiency_${id}">
+            <option value="Native">Native</option>
+            <option value="Professional working proficiency" selected>Professional working proficiency</option>
+            <option value="Full professional proficiency">Full professional proficiency</option>
+            <option value="Limited working proficiency">Limited working proficiency</option>
+            <option value="Elementary proficiency">Elementary proficiency</option>
+          </select>
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  }
+
+  // ===== BULLET POINTS =====
+  function addBullet(containerId) {
+    const container = document.getElementById(containerId);
+    const div = document.createElement('div');
+    div.className = 'bullet-row';
+    div.innerHTML = `
+      <input type="text" placeholder="Enter a bullet point...">
+      <button type="button" class="btn-remove-bullet" onclick="removeBullet(this)">&times;</button>
+    `;
+    container.appendChild(div);
+  }
+
+  function removeBullet(btn) {
+    const row = btn.parentElement;
+    const container = row.parentElement;
+    if (container.children.length > 1) {
+      row.remove();
+    }
+  }
+
+  // ===== REMOVE ENTRY =====
+  function removeEntry(id) {
+    document.getElementById(id).remove();
+  }
+
+  // ===== COLLECT FORM DATA =====
+  function collectFormData() {
+    const data = {
+      fullName: document.getElementById('fullName').value.trim(),
+      jobTitle: document.getElementById('jobTitle').value.trim(),
+      location: document.getElementById('location').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      linkedin: document.getElementById('linkedin').value.trim(),
+      github: document.getElementById('github').value.trim(),
+      summary: document.getElementById('summary').value.trim(),
+      experience: [],
+      education: [],
+      skills: [],
+      certifications: [],
+      languages: []
+    };
+
+    // Collect experience entries
+    document.querySelectorAll('[id^="exp-"]').forEach(block => {
+      if (!block.id.includes('bullets')) {
+        const id = block.id.replace('exp-', '');
+        const bullets = [];
+        block.querySelectorAll('.bullet-list .bullet-row input').forEach(input => {
+          if (input.value.trim()) bullets.push(input.value.trim());
+        });
+        const entry = {
+          title: (block.querySelector(`[name="exp_title_${id}"]`) || {}).value || '',
+          date: (block.querySelector(`[name="exp_date_${id}"]`) || {}).value || '',
+          company: (block.querySelector(`[name="exp_company_${id}"]`) || {}).value || '',
+          location: (block.querySelector(`[name="exp_location_${id}"]`) || {}).value || '',
+          bullets: bullets
+        };
+        if (entry.title || entry.company) data.experience.push(entry);
+      }
+    });
+
+    // Collect education entries
+    document.querySelectorAll('[id^="edu-"]').forEach(block => {
+      if (!block.id.includes('bullets')) {
+        const id = block.id.replace('edu-', '');
+        const bullets = [];
+        block.querySelectorAll('.bullet-list .bullet-row input').forEach(input => {
+          if (input.value.trim()) bullets.push(input.value.trim());
+        });
+        const entry = {
+          degree: (block.querySelector(`[name="edu_degree_${id}"]`) || {}).value || '',
+          date: (block.querySelector(`[name="edu_date_${id}"]`) || {}).value || '',
+          institution: (block.querySelector(`[name="edu_institution_${id}"]`) || {}).value || '',
+          location: (block.querySelector(`[name="edu_location_${id}"]`) || {}).value || '',
+          bullets: bullets
+        };
+        if (entry.degree || entry.institution) data.education.push(entry);
+      }
+    });
+
+    // Collect skill entries
+    document.querySelectorAll('[id^="skill-"]').forEach(block => {
+      const id = block.id.replace('skill-', '');
+      const entry = {
+        category: (block.querySelector(`[name="skill_category_${id}"]`) || {}).value || '',
+        items: (block.querySelector(`[name="skill_items_${id}"]`) || {}).value || ''
+      };
+      if (entry.category || entry.items) data.skills.push(entry);
+    });
+
+    // Collect certification entries
+    document.querySelectorAll('[id^="cert-"]').forEach(block => {
+      const id = block.id.replace('cert-', '');
+      const entry = {
+        name: (block.querySelector(`[name="cert_name_${id}"]`) || {}).value || '',
+        issuer: (block.querySelector(`[name="cert_issuer_${id}"]`) || {}).value || '',
+        year: (block.querySelector(`[name="cert_year_${id}"]`) || {}).value || ''
+      };
+      if (entry.name) data.certifications.push(entry);
+    });
+
+    // Collect language entries
+    document.querySelectorAll('[id^="lang-"]').forEach(block => {
+      const id = block.id.replace('lang-', '');
+      const entry = {
+        name: (block.querySelector(`[name="lang_name_${id}"]`) || {}).value || '',
+        proficiency: (block.querySelector(`[name="lang_proficiency_${id}"]`) || {}).value || ''
+      };
+      if (entry.name) data.languages.push(entry);
+    });
+
+    return data;
+  }
+
+  // ===== FORM SUBMISSION =====
+  document.getElementById('cvForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const data = collectFormData();
+    const btn = document.getElementById('btnGenerate');
+    const overlay = document.getElementById('loadingOverlay');
+
+    btn.disabled = true;
+    overlay.classList.add('active');
+
+    try {
+      const response = await fetch('/generate-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      if (!response.ok) {
+        const err = await response.text();
+        throw new Error(err || 'Failed to generate PDF');
+      }
+
+      // Download the PDF
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CV_${data.fullName.replace(/\s+/g, '_') || 'output'}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+
+    } catch (err) {
+      alert('Error generating PDF: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      overlay.classList.remove('active');
+    }
+  });
+
+  // ===== Add one default entry for each section =====
+  addExperience();
+  addEducation();
+  addSkill();
+  addLanguage();
+</script>
+
+</body>
+</html>
